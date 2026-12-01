@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Моя карта прогресу AI FILMMAKER</title>
+<style>
+  :root{
+    --bg:#f7fbff;
+    --card:#ffffff;
+    --line:#dfeaf6;
+    --text:#183153;
+    --muted:#5b718f;
+    --accent:#18b7d8;
+    --accent2:#7a5cff;
+    --good:#24b47e;
+    --warn:#ffb21d;
+    --soft:#eaf8fc;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px; background:linear-gradient(180deg,#f9fcff,#eef8ff);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color:var(--text);
+  }
+  .wrap{max-width:1100px;margin:0 auto}
+  .hero{
+    background:linear-gradient(135deg,#0fb4d4,#6d5efc);
+    color:#fff; border-radius:24px; padding:24px; box-shadow:0 12px 30px rgba(31,72,127,.12);
+  }
+  h1{margin:0 0 8px;font-size:34px;line-height:1.1}
+  .hero p{margin:0;font-size:18px;opacity:.98}
+  .tip{margin-top:14px;display:inline-block;background:rgba(255,255,255,.18);padding:10px 14px;border-radius:999px;font-weight:700}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:18px;box-shadow:0 10px 24px rgba(31,72,127,.06)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .skill{
+    border:1px solid var(--line);border-radius:20px;padding:18px;background:#fff;
+  }
+  .skill h3{margin:0 0 8px;font-size:24px}
+  .label{font-size:14px;color:var(--muted);margin:8px 0 6px;font-weight:700}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip input{display:none}
+  .chip label{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-width:52px;height:42px;padding:0 12px;border-radius:14px;border:2px solid var(--line); cursor:pointer;
+    background:#fff;font-weight:800;color:var(--text); user-select:none;
+  }
+  .chip label span{font-size:18px}
+  .chip input:checked + label{border-color:var(--accent);background:var(--soft);color:#0f6f88}
+  .chip.start input:checked + label{border-color:#92a8c7;background:#f3f7fb;color:#40546f}
+
+  .desc{font-size:13px;color:var(--muted);margin-top:8px}
+  .summary{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+  @media (max-width:900px){.summary{grid-template-columns:1fr}}
+  .bars{display:flex;flex-direction:column;gap:12px}
+  .barrow{display:grid;grid-template-columns:120px 1fr 54px;gap:10px;align-items:center}
+  .barlabel{font-weight:700}
+  .track{position:relative;height:18px;background:#eef4fb;border-radius:999px;overflow:hidden}
+  .fill-start,.fill-now{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+  .fill-start{background:#b8c7db;opacity:.95}
+  .fill-now{background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.95;height:10px;top:4px}
+  .barval{font-weight:800;text-align:right}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stat{background:#f8fbff;border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+  .stat .big{font-size:34px;font-weight:900;line-height:1.1;margin-top:4px}
+  .badge{display:inline-block;margin-top:8px;padding:8px 12px;border-radius:999px;background:#eaf8fc;color:#0f6f88;font-weight:800}
+  .reflection textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:16px;padding:14px;font:inherit;resize:vertical}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button{
+    border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;
+    background:linear-gradient(135deg,#16b4d5,#6d5efc);color:#fff;
+  }
+  button.secondary{background:#f4f8fc;color:var(--text);border:1px solid var(--line)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+  .dot{display:inline-block;width:14px;height:14px;border-radius:999px;vertical-align:-2px;margin-right:6px}
+  .small{font-size:14px;color:var(--muted)}
+  .footer-note{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>🎬 Моя карта прогресу AI FILMMAKER</h1>
+    <p>Подивись, як ти виріс за модуль! Оціни себе на початку та зараз — і побач свій творчий прогрес.</p>
+    <div class="tip">1 = ще потребую допомоги · 5 = можу сам і навіть поясню іншому 💪</div>
+  </section>
+
+  <section class="panel">
+    <h2 style="margin-top:0">Як заповнювати?</h2>
+    <div class="small">Для кожної навички вибери два значення: <b>яким був твій рівень на початку</b> і <b>який він зараз</b>.</div>
+  </section>
+
+  <section class="panel">
+    <div id="skillsGrid" class="grid"></div>
+  </section>
+
+  <section class="panel summary">
+    <div>
+      <h2 style="margin-top:0">📈 Мій прогрес</h2>
+      <div class="legend">
+        <span><span class="dot" style="background:#b8c7db"></span>Було на початку</span>
+        <span><span class="dot" style="background:linear-gradient(90deg,#16b4d5,#6d5efc)"></span>Зараз</span>
+      </div>
+      <div id="bars" class="bars" style="margin-top:14px"></div>
+    </div>
+    <div>
+      <h2 style="margin-top:0">🌟 Підсумок</h2>
+      <div class="stats">
+        <div class="stat"><div class="small">Середня оцінка на початку</div><div id="avgStart" class="big">1.0</div></div>
+        <div class="stat"><div class="small">Середня оцінка зараз</div><div id="avgNow" class="big">1.0</div></div>
+        <div class="stat"><div class="small">Мій найбільший ріст</div><div id="bestSkill" class="big" style="font-size:20px">—</div></div>
+        <div class="stat"><div class="small">Мій статус</div><div id="badge" class="badge">Початківець</div></div>
+      </div>
+      <div class="footer-note">Це не оцінка від викладача. Це твоя чесна самооцінка 💙</div>
+    </div>
+  </section>
+
+  <section class="panel reflection">
+    <h2 style="margin-top:0">💭 Моя коротка саморефлексія</h2>
+    <p class="small">Допиши 2–4 речення про свій творчий шлях.</p>
+    <textarea id="reflection" placeholder="Найбільше я пишаюся... Найскладнішим для мене було... Наступного разу я хочу..."></textarea>
+    <div class="actions">
+      <button id="saveBtn">💾 Зберегти</button>
+      <button id="copyBtn" class="secondary">📋 Скопіювати результати</button>
+      <button id="downloadBtn" class="secondary">⬇️ Завантажити файл</button>
+      <button id="resetBtn" class="secondary">🔄 Очистити все</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const skills = [
+  { key:'prompts', title:'🤖 Промпти', hint:'Уміння формулювати запити для AI.' },
+  { key:'video', title:'🎥 Відео', hint:'Створення AI-відеосцен та анімацій.' },
+  { key:'music', title:'🎵 Музика', hint:'Добір або створення музики для кліпу.' },
+  { key:'script', title:'📝 Сценарій', hint:'Побудова історії та розкадрування.' },
+  { key:'editing', title:'✂️ Монтаж', hint:'Робота в CapCut, темп і склейки.' },
+  { key:'effects', title:'✨ Ефекти', hint:'Колір, звук, візуальні ефекти.' },
+  { key:'presentation', title:'🎤 Презентація', hint:'Уміння показати й пояснити свій проєкт.' }
+];
+
+const EMOJIS = ['😅','🙂','😎','🚀','🌟'];
+const LABELS = ['1','2','3','4','5'];
+const storageKey = 'ai_filmmaker_skill_map_kids_v1';
+
+function makeRating(name, group, value=1){
+  let html = '<div class="chips">';
+  for(let i=1;i<=5;i++){
+    const id = `${name}-${group}-${i}`;
+    html += `<div class="chip ${group==='start'?'start':''}"><input type="radio" name="${name}-${group}" id="${id}" value="${i}" ${i===value?'checked':''}><label for="${id}"><span>${EMOJIS[i-1]}</span>${LABELS[i-1]}</label></div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderSkills(){
+  const saved = loadData();
+  const grid = document.getElementById('skillsGrid');
+  grid.innerHTML = skills.map(s=>{
+    const st = saved.ratings?.[s.key]?.start || 1;
+    const nw = saved.ratings?.[s.key]?.now || 1;
+    return `
+      <div class="skill">
+        <h3>${s.title}</h3>
+        <div class="label">Було на початку</div>
+        ${makeRating(s.key,'start',st)}
+        <div class="label">Зараз</div>
+        ${makeRating(s.key,'now',nw)}
+        <div class="desc">${s.hint}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('reflection').value = saved.reflection || '';
+  grid.querySelectorAll('input').forEach(i=>i.addEventListener('change', updateAll));
+}
+
+function collect(){
+  const ratings = {};
+  skills.forEach(s=>{
+    const start = +document.querySelector(`input[name="${s.key}-start"]:checked`).value;
+    const now = +document.querySelector(`input[name="${s.key}-now"]:checked`).value;
+    ratings[s.key] = {start, now};
+  });
+  return { ratings, reflection: document.getElementById('reflection').value.trim() };
+}
+
+function saveData(){
+  localStorage.setItem(storageKey, JSON.stringify(collect()));
+}
+function loadData(){
+  try{return JSON.parse(localStorage.getItem(storageKey)) || {ratings:{},reflection:''}}catch(e){return {ratings:{},reflection:''}}
+}
+
+function avg(arr){ return (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1); }
+function statusFromAvg(v){
+  v = +v;
+  if(v < 2) return '🌱 Початківець';
+  if(v < 3) return '🎬 Дослідник';
+  if(v < 4) return '🚀 Впевнений креатор';
+  if(v < 4.6) return '🌟 Сильний AI-режисер';
+  return '🏆 Майстер AI FILMMAKER';
+}
+
+function updateBars(data){
+  const bars = document.getElementById('bars');
+  bars.innerHTML = skills.map(s=>{
+    const start = data.ratings[s.key].start;
+    const now = data.ratings[s.key].now;
+    const growth = now-start;
+    return `
+      <div class="barrow">
+        <div class="barlabel">${s.title.replace(/^[^ ]+ /,'')}</div>
+        <div class="track">
+          <div class="fill-start" style="width:${start*20}%"></div>
+          <div class="fill-now" style="width:${now*20}%"></div>
+        </div>
+        <div class="barval">${growth>0?'+':''}${growth}</div>
+      </div>`;
+  }).join('');
+}
+
+function updateAll(){
+  const data = collect();
+  saveData();
+  updateBars(data);
+  const starts = skills.map(s=>data.ratings[s.key].start);
+  const nows = skills.map(s=>data.ratings[s.key].now);
+  const avgS = avg(starts);
+  const avgN = avg(nows);
+  document.getElementById('avgStart').textContent = avgS;
+  document.getElementById('avgNow').textContent = avgN;
+  let best = skills[0], bestGrowth = -999;
+  skills.forEach(s=>{
+    const g = data.ratings[s.key].now - data.ratings[s.key].start;
+    if(g > bestGrowth){bestGrowth = g; best = s;}
+  });
+  document.getElementById('bestSkill').textContent = bestGrowth<=0 ? 'Усе попереду 💫' : `${best.title}`;
+  document.getElementById('badge').textContent = statusFromAvg(avgN);
+}
+
+function exportText(){
+  const data = collect();
+  const lines = [];
+  lines.push('🎬 Моя карта прогресу AI FILMMAKER');
+  lines.push('');
+  skills.forEach(s=>{
+    const st = data.ratings[s.key].start;
+    const nw = data.ratings[s.key].now;
+    lines.push(`${s.title}: було ${st}, зараз ${nw}`);
+  });
+  lines.push('');
+  lines.push('💭 Моя саморефлексія:');
+  lines.push(data.reflection || '—');
+  return lines.join('\n');
+}
+
+function download(){
+  const blob = new Blob([exportText()], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'my_ai_filmmaker_progress.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+renderSkills();
+updateAll();
+document.getElementById('reflection').addEventListener('input', saveData);
+document.getElementById('saveBtn').addEventListener('click', ()=>{saveData(); alert('Готово! Твої відповіді збережено в цьому браузері 💾');});
+document.getElementById('copyBtn').addEventListener('click', async ()=>{
+  await navigator.clipboard.writeText(exportText());
+  alert('Результати скопійовано 📋');
+});
+document.getElementById('downloadBtn').addEventListener('click', download);
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('Очистити всі відповіді?')){ localStorage.removeItem(storageKey); location.reload(); }
+});
+</script>
+</body>
+</html>
